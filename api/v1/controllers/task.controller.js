@@ -1,6 +1,8 @@
 const { default: mongoose } = require("mongoose");
 const Task= require("../models/Task.model")
+
 const paginationHelper=require("../../../helpers/pagination.helper")
+const searchHelper=require("../../../helpers/searchKeyword.helper")
 
 // [GET] /api/v1/tasks
 module.exports.index= async (req, res) => {
@@ -36,6 +38,15 @@ module.exports.index= async (req, res) => {
     const pagination= paginationHelper(InitPagination,countTask,req.query);
 
     //--------------------
+
+
+    //---- Tìm kiếm 
+    const searchObj= searchHelper(req.query);
+    if (searchObj.keyword)
+        find.title=searchObj.regex;
+    //--------------------
+
+
     
     // Để trả về dữ liệu cho frontend dùng res.json()
     const tasks= await Task.find(find).sort(sort).limit(pagination.limitTask).skip(pagination.skip); 
