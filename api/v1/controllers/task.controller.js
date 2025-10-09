@@ -1,10 +1,10 @@
+const { default: mongoose } = require("mongoose");
 const Task= require("../models/Task.model")
-
+const paginationHelper=require("../../../helpers/pagination.helper")
 
 // [GET] /api/v1/tasks
 module.exports.index= async (req, res) => {
     console.log(req.query);
-    
     const find={
         deleted:false,
     }
@@ -27,12 +27,22 @@ module.exports.index= async (req, res) => {
     //--------------------
     
 
-    const tasks= await Task.find(find).sort(sort); 
+    //---- Phân trang 
+    const InitPagination={
+        currentPage:1,
+        limitTask:4
+    }
+    const countTask= await Task.countDocuments({});
+    const pagination= paginationHelper(InitPagination,countTask,req.query);
+
+    //--------------------
     
-    //res.send('Danh Sách Công Việc')
     // Để trả về dữ liệu cho frontend dùng res.json()
+    const tasks= await Task.find(find).sort(sort).limit(pagination.limitTask).skip(pagination.skip); 
     res.json(tasks);
 }
+
+
 
 // [GET] /api/v1/tasks/detail/:id
 module.exports.detail= async (req, res) => {
