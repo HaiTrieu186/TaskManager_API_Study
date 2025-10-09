@@ -36,7 +36,6 @@ module.exports.index= async (req, res) => {
     }
     const countTask= await Task.countDocuments({});
     const pagination= paginationHelper(InitPagination,countTask,req.query);
-
     //--------------------
 
 
@@ -53,8 +52,6 @@ module.exports.index= async (req, res) => {
     res.json(tasks);
 }
 
-
-
 // [GET] /api/v1/tasks/detail/:id
 module.exports.detail= async (req, res) => {
     const id= req.params.id;
@@ -67,6 +64,100 @@ module.exports.detail= async (req, res) => {
         res.json(task) 
     } catch (error) {
         res.json("Không tìm thấy nhiệm vụ tương ứng !");
+    }
+
+}
+
+// [PATCH] /api/v1/tasks/change-status/:id
+module.exports.changeStatus= async (req, res) => {
+    try {
+        const id= req.params.id;
+        const status=req.body.status;
+
+        const statusArray=["initial","doing","finish","pending","notFinish"]
+        if (!statusArray.includes(status)){
+            res.json({
+                code:400,
+                message:"Không tồn tại"
+            })
+        }
+
+        await Task.updateOne({
+            _id:id
+        },{
+            status:status
+        })
+        
+        res.json({
+            code:200,
+            message:"Cập nhật thành công trạng thái sản phẩm"
+        })
+    } catch (error) {
+        res.json({
+            code:400,
+            message:"Không tồn tại"
+        })
+    }
+
+}
+
+// [PATCH] /api/v1/tasks/change-multi
+module.exports.changeMulti= async (req, res) => {
+    try {
+        const {ids,key,value}= req.body;
+
+        
+        console.log(ids);
+        console.log(key);
+        console.log(value);
+        
+        
+        switch (key) {
+            case "status":
+               const statusArray=["initial","doing","finish","pending","notFinish"]
+                if (!statusArray.includes(value)){
+                    res.json({
+                        code:400,
+                        message:"Không tồn tại"
+                    })
+                }
+
+                // Cách này xài cx đc nhưng có hàm sẵn r
+                // ids.forEach(async (id) => {
+                //     await Task.updateOne({_id:id},{status:value})
+                // });
+
+                await Task.updateMany({
+                    _id: {$in: ids}
+                },{
+                    status:value
+                })
+
+                res.json({
+                    code:200,
+                    message:"Cập nhật thành công trạng thái các sản phẩm trên"
+                })
+
+                break;
+        
+            default:
+                 res.json({
+                    code:400,
+                    message:"Không tồn tại"
+                })
+                break;
+        }
+        
+
+        
+        
+        
+        
+    } catch (error) {
+        res.json({
+            code:400,
+            message:"Không tồn tại"
+        })
     }
 
 }
