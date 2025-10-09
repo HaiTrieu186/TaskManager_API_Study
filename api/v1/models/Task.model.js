@@ -12,7 +12,6 @@ const taskSchema = new mongoose.Schema(
             default: false
         },
         deletedAt: Date
-
     },
     {timestamps:true}
 );
